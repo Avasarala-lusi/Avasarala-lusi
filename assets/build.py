@@ -7,12 +7,14 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
 THEMES = {
-    "light": dict(bg="#ffffff", panel="#f4f7f6", line="#d3dcd9", text="#12312b", soft="#52665f", main="#0b7a66",
-                  pale="#b9d9d1", hot="#d9622b", heat=("#dcebe7", "#0b7a66"), on="#ffffff"),
-    "dark": dict(bg="#0d1117", panel="#131b1d", line="#2c3a3b", text="#e8f1ee", soft="#9db0aa", main="#3fc1a5",
-                 pale="#26564c", hot="#ff9563", heat=("#1c3531", "#3fc1a5"), on="#0d1117"),
+    "light": dict(bg="#ffffff", panel="#f6f7f9", grid="#f0f2f5", line="#c9ced6", text="#1c2127", soft="#57606a", main="#1f5fbf",
+                  pale="#d3d9e1", hot="#1c2127", on="#ffffff"),
+    "dark": dict(bg="#0d1117", panel="#151b23", grid="#141a22", line="#30363d", text="#e6edf3", soft="#9198a1", main="#6ba6ff",
+                 pale="#333c47", hot="#f0f3f6", on="#0d1117"),
 }
+CODE = f'font-family="{MONO}"'
 
 
 def text(x, y, s, size=14, fill="", weight=400, anchor="start", extra=""):
@@ -61,35 +63,42 @@ def go(name, delay=0.0, more=""):
     return f'class="{name}" style="animation-delay:{delay:.2f}s;{more}"'
 
 
-def mix(a, b, t):
-    a, b = ([int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in (a, b))
-    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+LEAD = "I help people make decisions with"
+# The box that lights up, and the words shown with it. The agent is what still copies show.
+STAGES = [("sources", None), ("pipeline", "data pipelines."), ("model", "machine learning."), ("agent", "AI agents."), ("decision", "apps they can use.")]
 
 
-WORDS = ["data pipelines.", "AI agents.", "machine learning.", "apps they can use."]
-
-
-def header(c):
-    """Many thin lines join into one: scattered data becoming a single clear decision."""
-    w, h = 846, 232
-    lead = "I help people make decisions with "
-    out = [rect(0.5, 0.5, w - 1, h - 1, c["panel"], 14, f'stroke="{c["line"]}"'),
-           text(40, 76, "Lusi Zhang", 54, c["text"], 700)]
-    for i, word in enumerate(WORDS):  # an invisible copy of the lead keeps each word in place in any font
-        out.append(f'<text x="41" y="114" font-size="23" class="word{" only" if i else ""}" style="animation-delay:{i * 4 - 16 if i else -16}s">'
-                   f'<tspan fill-opacity="0">{lead}</tspan><tspan fill="{c["main"]}" font-weight="700">{word}</tspan></text>')
-    out.append(text(41, 114, lead, 23, c["soft"]))
-    middle = 176
-    curves = [f"M41 {middle + d}C260 {middle + d} 330 {middle} 560 {middle}H805" for d in (-30, -15, 0, 15, 30)]
-    out.append(f'<g fill="none" stroke="{c["pale"]}" stroke-width="2" stroke-linecap="round">' + "".join(f'<path d="{d}"/>' for d in curves) + "</g>")
-    for length in (0.36, 0.32, 0.28, 0.24, 0.2, 0.16, 0.12, 0.08):  # stacked strokes make one soft glow
-        out += [f'<path d="{d}" pathLength="1" fill="none" stroke="{c["main"]}" stroke-width="2" opacity="0.16" class="glow only" '
-                f'style="stroke-dasharray:{length} 2;--a:{0.18 + length / 2:.2f};--b:{length / 2 - 1.18:.2f}"/>' for d in curves]
+def header(c, small=False):
+    """A system diagram, from data sources to a decision. The highlight moves along with the tagline."""
+    w, h = (412, 222) if small else (846, 240)
+    left, name, box, gap, top, tall, label = (20, 40, 67, 9, 162, 34, 11.5) if small else (36, 50, 122, 40, 158, 44, 14.5)
+    cell = 20 if small else 24
+    out = [f'<clipPath id="k"><rect width="{w}" height="{h}" rx="6"/></clipPath><g clip-path="url(#k)">', rect(0, 0, w, h, c["bg"], 0)]
+    out += [rect(x, 0, 1, h, c["grid"], 0) for x in range(cell, w, cell)] + [rect(0, y, w, 1, c["grid"], 0) for y in range(cell, h, cell)]
+    out += ["</g>", rect(0.5, 0.5, w - 1, h - 1, "none", 6, f'stroke="{c["line"]}"'),
+            text(left - 2, 60 if small else 78, "Lusi Zhang", name, c["text"], 700, extra=CODE)]
+    out.append(text(left, 92, LEAD, 17, c["soft"]) if small else text(left, 114, LEAD, 20, c["soft"]))
+    for i, (stage, words) in enumerate(STAGES):
+        x, y = left + i * (box + gap), top + tall / 2
+        out += [rect(x, top, box, tall, c["bg"], 4, f'stroke="{c["soft"]}" stroke-width="1.5"'),
+                text(x + box / 2, y + label * 0.35, stage, label, c["text"], 600, "middle", CODE)]
+        if i:
+            tip = x - 1.5
+            out.append(f'<path d="M{x - gap} {y}H{tip - 4}" stroke="{c["soft"]}" stroke-width="1.5"/>'
+                       f'<path d="M{tip - 6} {y - 4}L{tip} {y}L{tip - 6} {y + 4}Z" fill="{c["soft"]}"/>')
+        if words:
+            lit = f'class="lit{"" if stage == "agent" else " only"}" style="animation-delay:{(i - 1) * 4 - 16 if i > 1 else 0}s"'
+            out += [f"<g {lit}>", rect(x, top, box, tall, c["main"], 4, f'stroke="{c["main"]}" stroke-width="1.5"'),
+                    text(x + box / 2, y + label * 0.35, stage, label, c["on"], 600, "middle", CODE)]
+            if small:
+                out.append(text(left, 121, words, 20, c["main"], 700))
+            else:  # an invisible copy of the lead keeps the words in place in any font
+                out.append(f'<text x="{left}" y="114" font-size="20"><tspan fill-opacity="0">{LEAD} </tspan>'
+                           f'<tspan fill="{c["main"]}" font-weight="700">{words}</tspan></text>')
+            out.append("</g>")
     style = """
-@keyframes word{0%{opacity:0}4%,21%{opacity:1}25%,100%{opacity:0}}
-@keyframes glow{from{stroke-dashoffset:var(--a)}to{stroke-dashoffset:var(--b)}}
-.word{animation:word 16s ease-in-out infinite}
-.glow{animation:glow 9s linear infinite}
+@keyframes lit{0%{opacity:0}3%,22%{opacity:1}25%,100%{opacity:0}}
+.lit{animation:lit 16s ease-in-out infinite}
 """ + CALM
     return svg(w, h, out, "Lusi Zhang. I help people make decisions with data pipelines, AI agents, machine learning and apps they can use.", style)
 
@@ -98,35 +107,28 @@ W, H = 412, 268
 
 
 def card(c, name, lines, tools, picture):
-    out = [rect(0.5, 0.5, W - 1, H - 1, c["bg"], 12, f'stroke="{c["line"]}"'),
-           f'<path d="M1 124V12.5A11.5 11.5 0 0 1 12.5 1H{W - 12.5}A11.5 11.5 0 0 1 {W - 1} 12.5V124Z" fill="{c["panel"]}"/>']
-    out += picture(c)
-    out.append(text(20, 156, name, 18, c["text"], 700))
+    out = [rect(0.5, 0.5, W - 1, H - 1, c["bg"], 4, f'stroke="{c["line"]}"'), rect(1, 1, W - 2, 123, c["panel"], 3),
+           f"<g {CODE}>", *picture(c), text(20, 156, name, 18, c["text"], 700), text(20, 248, tools, 11.5, c["main"], 600), "</g>"]
     out += [text(20, 180 + 20 * i, s, 13.5, c["soft"]) for i, s in enumerate(lines)]
-    out.append(text(20, 248, tools, 12.5, c["main"], 600))
     return svg(W, H, out, f"{name}. {' '.join(lines)}", MOTION + CALM)
 
 
 def wide(c, name, lines, tools, picture):
     """The first project, across the full width."""
     w, h = 828, 190
-    out = [rect(0.5, 0.5, w - 1, h - 1, c["bg"], 12, f'stroke="{c["line"]}"'),
-           f'<path d="M412 1V{h - 1}H12.5A11.5 11.5 0 0 1 1 {h - 12.5}V12.5A11.5 11.5 0 0 1 12.5 1Z" fill="{c["panel"]}"/>',
-           '<g transform="translate(8 32)">', *picture(c), "</g>",
-           text(440, 58, name, 22, c["text"], 700)]
+    out = [rect(0.5, 0.5, w - 1, h - 1, c["bg"], 4, f'stroke="{c["line"]}"'), rect(1, 1, 411, h - 2, c["panel"], 3),
+           f'<g {CODE}><g transform="translate(8 32)">', *picture(c), "</g>",
+           text(440, 58, name, 22, c["text"], 700), text(440, 156, tools, 12.5, c["main"], 600), "</g>"]
     out += [text(440, 88 + 22 * i, s, 15, c["soft"]) for i, s in enumerate(lines)]
-    out.append(text(440, 156, tools, 13.5, c["main"], 600))
     return svg(w, h + 7, out, f"{name}. {' '.join(lines)}", MOTION + CALM)  # the extra 7 px is the gap to the next row
 
 
 def acme(c):
-    """152 of 153 answers correct: 17 x 9 dots, one missed."""
-    miss = (11, 5)
-    at = lambda i, j: (26 + 11.4 * i, 19 + 10.9 * j)
-    out = [circle(*at(i, j), 3.9, c["main"], go("pop", 0.07 * i + 0.04 * j, "--o:1")) for i in range(17) for j in range(9) if (i, j) != miss]
-    out += [circle(*at(*miss), 3.4, "none", f'stroke="{c["hot"]}" stroke-width="2"')]
-    return out + [text(236, 62, "152 of 153", 26, c["text"], 700, extra=go("rise", 1.5)),
-                  text(236, 84, "test questions right", 13.5, c["soft"], extra=go("rise", 1.7))]
+    """153 test questions, one bar each; the one that was missed stands out."""
+    out = [rect(20 + i * 3.95, 22 + row * 30, 2.5, 24, c["hot"] if (row, i) == (1, 33) else c["main"], 1, go("rise", row * 0.6 + i * 0.02))
+           for row in range(3) for i in range(51)]
+    return out + [text(234, 62, "152 of 153", 22, c["text"], 700, extra=go("rise", 2)),
+                  text(234, 84, "test questions right", 12, c["soft"], extra=go("rise", 2.2))]
 
 
 def citi(c):
@@ -204,11 +206,11 @@ def slug(name):
 
 def chip(c, name, order):
     """Tool labels light up one after another."""
-    w = round(len(name) * 7.4 + 26)
-    style = (f"@keyframes lit{{0%,10%,100%{{stroke:{c['line']};fill:{c['panel']}}}4%{{stroke:{c['main']};fill:{c['pale']}}}}}"
+    w = round(len(name) * 7.9 + 24)
+    style = (f"@keyframes lit{{0%,10%,100%{{stroke:{c['line']};fill:{c['bg']}}}4%{{stroke:{c['main']};fill:{c['panel']}}}}}"
              ".lit{animation:lit 8s ease-in-out infinite}" + CALM)
-    return svg(w, 32, [rect(0.5, 0.5, w - 1, 31, c["panel"], 15.5, f'stroke="{c["line"]}" class="lit" style="animation-delay:{order * 0.3:.1f}s"'),
-                       text(w / 2, 20.5, name, 13.5, c["text"], 500, "middle")], name, style)
+    return svg(w, 32, [rect(0.5, 0.5, w - 1, 31, c["bg"], 4, f'stroke="{c["line"]}" class="lit" style="animation-delay:{order * 0.3:.1f}s"'),
+                       text(w / 2, 20.5, name, 13, c["text"], 500, "middle", CODE)], name, style)
 
 
 def save(name, theme, image):
@@ -219,6 +221,7 @@ def save(name, theme, image):
 (HERE / "tools").mkdir(exist_ok=True)
 for theme, colors in THEMES.items():
     save("header", theme, header(colors))
+    save("header-small", theme, header(colors, small=True))
     save("acme-wide", theme, wide(colors, *CARDS["acme"]))
     for key, details in CARDS.items():
         save(key, theme, card(colors, *details))
