@@ -2,7 +2,6 @@
 
 Every number here comes from the README or results file of the project it describes.
 """
-import random
 from html import escape
 from pathlib import Path
 
@@ -45,17 +44,15 @@ MOTION = """
 @keyframes rise{0%{opacity:0;transform:translateY(9px)}6%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 @keyframes fall{0%,4%{transform:translateY(var(--y))}16%,92%{transform:none}100%{transform:translateY(var(--y))}}
 @keyframes draw{0%{stroke-dashoffset:1}14%,94%{stroke-dashoffset:0;opacity:1}99%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}
-@keyframes ring{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(var(--s,3.4));opacity:0}}
 @keyframes flow{to{stroke-dashoffset:-16}}
 .pop,.grow,.rise,.fall,.draw{animation:10s cubic-bezier(.2,.8,.3,1) infinite backwards}
 .pop{animation-name:pop;--o:1.25;transform-box:fill-box;transform-origin:center}
 .grow{animation-name:grow;transform-box:fill-box;transform-origin:left}
 .rise{animation-name:rise}.fall{animation-name:fall}
 .draw{animation-name:draw;stroke-dasharray:1}
-.ring{animation:ring 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
 .flow{animation:flow 1.2s linear infinite}
 """
-STILL = "*{animation:none!important}.ring,.only{display:none}"
+STILL = "*{animation:none!important}.only{display:none}"
 CALM = "@media (prefers-reduced-motion:reduce){" + STILL + "}"
 
 
@@ -73,39 +70,26 @@ WORDS = ["data pipelines.", "AI agents.", "machine learning.", "apps they can us
 
 
 def header(c):
-    """Scattered points settle into a grid, column by column: raw data becoming something usable."""
-    rng = random.Random(7)
-    w, h = 846, 274
+    """Many thin lines join into one: scattered data becoming a single clear decision."""
+    w, h = 846, 232
     lead = "I help people make decisions with "
     out = [rect(0.5, 0.5, w - 1, h - 1, c["panel"], 14, f'stroke="{c["line"]}"'),
            text(40, 76, "Lusi Zhang", 54, c["text"], 700)]
     for i, word in enumerate(WORDS):  # an invisible copy of the lead keeps each word in place in any font
-        out.append(f'<text x="41" y="114" font-size="23" class="word{" only" if i else ""}" style="animation-delay:{i * 3 - 12 if i else -12}s">'
+        out.append(f'<text x="41" y="114" font-size="23" class="word{" only" if i else ""}" style="animation-delay:{i * 4 - 16 if i else -16}s">'
                    f'<tspan fill-opacity="0">{lead}</tspan><tspan fill="{c["main"]}" font-weight="700">{word}</tspan></text>')
     out.append(text(41, 114, lead, 23, c["soft"]))
-    columns, rows, step = 43, 5, 18
-    star = (columns - 6, 2)
-    for i in range(columns):
-        for j in range(rows):
-            x, y = 45 + i * step, 168 + j * step
-            dx = min(max(rng.gauss(0, 95), 22 - x), w - 22 - x)
-            dy = rng.uniform(146, 256) - y
-            place = f"--x:{dx:.0f}px;--y:{dy:.0f}px;animation-delay:{i * 0.05 + rng.uniform(0, 0.35):.2f}s"
-            if (i, j) == star:
-                out.append(circle(x, y, 7, "none", f'stroke="{c["hot"]}" stroke-width="2" class="ring" style="--s:4"'))
-                out.append(circle(x, y, 7, c["hot"]))
-                continue
-            far = ((i - star[0]) ** 2 + (j - star[1]) ** 2) ** 0.5
-            color = mix(c["soft"], c["main"], min(1, 0.25 + i / columns))
-            out.append(f'<g class="d" style="{place}">'
-                       + circle(x, y, 3.9, color, f'class="p" style="animation-delay:{far * 0.07 - 4:.2f}s"') + "</g>")
-    style = MOTION + """
-@keyframes settle{0%{transform:translate(var(--x),var(--y));opacity:.35}22%,80%{transform:none;opacity:1}100%{transform:translate(var(--x),var(--y));opacity:.35}}
-@keyframes beat{0%,12%,100%{transform:none}5%{transform:scale(1.75)}}
-@keyframes word{0%{opacity:0;transform:translateY(12px)}3%,22%{opacity:1;transform:none}25%,100%{opacity:0;transform:translateY(-12px)}}
-.d{animation:settle 13s cubic-bezier(.5,0,.2,1) infinite backwards}
-.p{animation:beat 4s ease-out infinite;transform-box:fill-box;transform-origin:center}
-.word{animation:word 12s ease-out infinite}
+    middle = 176
+    curves = [f"M41 {middle + d}C260 {middle + d} 330 {middle} 560 {middle}H805" for d in (-30, -15, 0, 15, 30)]
+    out.append(f'<g fill="none" stroke="{c["pale"]}" stroke-width="2" stroke-linecap="round">' + "".join(f'<path d="{d}"/>' for d in curves) + "</g>")
+    for length in (0.36, 0.32, 0.28, 0.24, 0.2, 0.16, 0.12, 0.08):  # stacked strokes make one soft glow
+        out += [f'<path d="{d}" pathLength="1" fill="none" stroke="{c["main"]}" stroke-width="2" opacity="0.16" class="glow only" '
+                f'style="stroke-dasharray:{length} 2;--a:{0.18 + length / 2:.2f};--b:{length / 2 - 1.18:.2f}"/>' for d in curves]
+    style = """
+@keyframes word{0%{opacity:0}4%,21%{opacity:1}25%,100%{opacity:0}}
+@keyframes glow{from{stroke-dashoffset:var(--a)}to{stroke-dashoffset:var(--b)}}
+.word{animation:word 16s ease-in-out infinite}
+.glow{animation:glow 9s linear infinite}
 """ + CALM
     return svg(w, h, out, "Lusi Zhang. I help people make decisions with data pipelines, AI agents, machine learning and apps they can use.", style)
 
@@ -139,9 +123,8 @@ def acme(c):
     """152 of 153 answers correct: 17 x 9 dots, one missed."""
     miss = (11, 5)
     at = lambda i, j: (26 + 11.4 * i, 19 + 10.9 * j)
-    out = [circle(*at(i, j), 3.9, c["main"], go("pop", 0.07 * i + 0.04 * j)) for i in range(17) for j in range(9) if (i, j) != miss]
-    out += [circle(*at(*miss), 3.4, "none", f'stroke="{c["hot"]}" stroke-width="2" class="ring"'),
-            circle(*at(*miss), 3.4, "none", f'stroke="{c["hot"]}" stroke-width="2"')]
+    out = [circle(*at(i, j), 3.9, c["main"], go("pop", 0.07 * i + 0.04 * j, "--o:1")) for i in range(17) for j in range(9) if (i, j) != miss]
+    out += [circle(*at(*miss), 3.4, "none", f'stroke="{c["hot"]}" stroke-width="2"')]
     return out + [text(236, 62, "152 of 153", 26, c["text"], 700, extra=go("rise", 1.5)),
                   text(236, 84, "test questions right", 13.5, c["soft"], extra=go("rise", 1.7))]
 
