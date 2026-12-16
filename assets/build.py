@@ -195,9 +195,10 @@ CARDS = {
     "bearing": ("Bearing Fault Detection", ["Perfect scores can hide a weak model. A simple", "one based on physics held up on new damage."], "Signal processing · scikit-learn", bearing),
 }
 
-TOOLS = [("AI and ML", ["PyTorch", "LLM agents", "Evaluation", "MCP", "XGBoost", "LightGBM", "scikit-learn", "Optuna"]),
-         ("Data", ["SQL", "Spark", "Databricks", "Delta Lake", "Iceberg", "Airflow", "PostgreSQL"]),
-         ("Apps", ["Python", "FastAPI", "Streamlit", "Docker"])]
+TOOLS = [("Data engineering", ["Python", "SQL", "Spark", "Databricks", "Delta Lake", "Iceberg", "Airflow", "PostgreSQL", "MongoDB"]),
+         ("Machine learning", ["PyTorch", "scikit-learn", "XGBoost", "LightGBM", "Optuna", "MLflow", "Forecasting", "Optimization"]),
+         ("Applied AI", ["LLM agents", "OpenAI API", "Structured outputs", "MCP", "Evaluation"]),
+         ("Apps and delivery", ["FastAPI", "Streamlit", "Docker", "pytest", "Git"])]
 
 
 def slug(name):
