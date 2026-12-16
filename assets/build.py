@@ -197,6 +197,7 @@ CARDS = {
 
 TOOLS = [("Data engineering", ["Python", "SQL", "Spark", "Databricks", "Delta Lake", "Iceberg", "Airflow", "PostgreSQL", "MongoDB"]),
          ("Machine learning", ["PyTorch", "scikit-learn", "XGBoost", "LightGBM", "Optuna", "MLflow", "Forecasting", "Optimization"]),
+         ("Reinforcement learning", ["DDQN", "PPO", "TD3", "SAC", "Gymnasium", "Custom environments"]),
          ("Applied AI", ["LLM agents", "OpenAI API", "Structured outputs", "MCP", "Evaluation"]),
          ("Apps and delivery", ["FastAPI", "Streamlit", "Docker", "pytest", "Git"])]
 

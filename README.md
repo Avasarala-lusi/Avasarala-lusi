@@ -1,6 +1,6 @@
 <picture><source media="(max-width: 767px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/header-small-still-dark.svg"><source media="(max-width: 767px) and (prefers-reduced-motion: reduce)" srcset="assets/header-small-still-light.svg"><source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="assets/header-small-dark.svg"><source media="(max-width: 767px)" srcset="assets/header-small-light.svg"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/header-still-dark.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/header-still-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img src="assets/header-light.svg" width="846" alt="Lusi Zhang. I help people make decisions with data pipelines, AI agents, machine learning and apps they can use."></picture>
 
-**I'm a data and AI engineer with about four years of industry experience in warehouse robotics, clinic operations and e-commerce.** I'm finishing an MS in AI and Data Innovation at the University at Buffalo (3.9 GPA, expected January 2027).
+**I'm a data and AI engineer with 5 years of industry experience in warehouse robotics, clinic operations and e-commerce.** I'm finishing an MS in AI and Data Innovation at the University at Buffalo (3.9 GPA, expected January 2027).
 
 I'm looking for roles in **AI engineering, forward deployed engineering, data engineering and machine learning**, anywhere in the US or remote. The best way to reach me is [LinkedIn](https://www.linkedin.com/in/lusi-z/).
 
@@ -8,7 +8,8 @@ I'm looking for roles in **AI engineering, forward deployed engineering, data en
 
 - **Putting software to work at customer sites.** At Mushiny (2023–2025), I helped roll out warehouse robot software in the US, France, Japan and Australia. I tested it through its APIs, traced incidents in PostgreSQL and MongoDB, and trained customer teams. In [Acme Sports Buy Planner](https://github.com/Avasarala-lusi/acme-sports-buy-planner), the AI agent is built for people like them: it backs each answer with evidence, and only a planner can approve a change.
 - **Pipelines people can rely on.** At Qingyun (2022–2023), I automated reporting for more than 20 clinic and experience-center locations and cut weekly prep from about a day to under 5 minutes. [Citi Bike Demand Platform](https://github.com/Avasarala-lusi/citi-bike-demand-platform) applies the same idea to 60 million rides and audits every month of data before publishing it.
-- **Checking the numbers before trusting them.** At SHEIN (2018–2020), I audited web and app tracking, and compared conversion from sign-up to payment as the mobile stores moved to a new web app. I hold my models to the same standard: the [loan default](https://github.com/Avasarala-lusi/lending-club-loan-default-prediction), [stock trading](https://github.com/Avasarala-lusi/deep-rl-stock-trading) and [bearing fault](https://github.com/Avasarala-lusi/bearing-fault-detection) projects test on data kept out of training and say where the models fail.
+- **Checking the numbers before trusting them.** At SHEIN (2018–2020), I audited web and app tracking, and compared conversion from sign-up to payment as the mobile stores moved to a new web app. I hold my models to the same standard: the [loan default](https://github.com/Avasarala-lusi/lending-club-loan-default-prediction) and [bearing fault](https://github.com/Avasarala-lusi/bearing-fault-detection) projects test on data kept out of training and say where the models fail.
+- **Reinforcement learning from scratch.** In [Deep RL for Stock Trading](https://github.com/Avasarala-lusi/deep-rl-stock-trading), a team project, I helped write DDQN, PPO, TD3 and SAC agents in PyTorch and build the Gymnasium trading environments they learn in. We tested them across four market periods against simply holding the stock.
 
 ## Selected work
 
@@ -47,6 +48,17 @@ I'm looking for roles in **AI engineering, forward deployed engineering, data en
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools/mlflow-dark.svg"><img src="assets/tools/mlflow-light.svg" alt="MLflow"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools/forecasting-dark.svg"><img src="assets/tools/forecasting-light.svg" alt="Forecasting"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools/optimization-dark.svg"><img src="assets/tools/optimization-light.svg" alt="Optimization"></picture>
+</p>
+
+**Reinforcement learning**
+
+<p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools/ddqn-dark.svg"><img src="assets/tools/ddqn-light.svg" alt="DDQN"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools/ppo-dark.svg"><img src="assets/tools/ppo-light.svg" alt="PPO"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools/td3-dark.svg"><img src="assets/tools/td3-light.svg" alt="TD3"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools/sac-dark.svg"><img src="assets/tools/sac-light.svg" alt="SAC"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools/gymnasium-dark.svg"><img src="assets/tools/gymnasium-light.svg" alt="Gymnasium"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools/custom-environments-dark.svg"><img src="assets/tools/custom-environments-light.svg" alt="Custom environments"></picture>
 </p>
 
 **Applied AI**
